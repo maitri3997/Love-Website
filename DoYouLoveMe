@@ -1,0 +1,225 @@
+// ===== DOM ELEMENTS =====
+const btnYes = document.getElementById("btnYes");
+const btnNo = document.getElementById("btnNo");
+const mainEmoji = document.getElementById("mainEmoji");
+const questionText = document.getElementById("questionText");
+const subtitleText = document.getElementById("subtitleText");
+const attemptCounter = document.getElementById("attemptCounter");
+const celebration = document.getElementById("celebration");
+const confettiContainer = document.getElementById("confettiContainer");
+const heartRain = document.getElementById("heartRain");
+const heartsBg = document.getElementById("heartsBg");
+const mainCard = document.getElementById("mainCard");
+
+// ===== STATE =====
+let noAttempts = 0;
+let yesScale = 1;
+
+// ===== SASSY MESSAGES =====
+const sassyMessages = [
+  { emoji: "🤨", question: "Are you sure?", subtitle: "Try again..." },
+  { emoji: "😢", question: "Please?", subtitle: "You're breaking my heart!" },
+  { emoji: "😭", question: "Pretty please??", subtitle: "I'll be sad forever..." },
+  { emoji: "🥺", question: "With a cherry on top?", subtitle: "Look at this face..." },
+  { emoji: "😤", question: "You can't escape love!", subtitle: "Just say YES already!" },
+  { emoji: "💔", question: "My heart is breaking...", subtitle: "Only YOU can fix it!" },
+  { emoji: "😩", question: "PLEASEEEEE", subtitle: "I'm literally begging!" },
+  { emoji: "🐶", question: "Puppy eyes activated", subtitle: "*sad puppy noises*" },
+  { emoji: "😏", question: "We both know the answer...", subtitle: "Just click YES 👆" },
+  { emoji: "🌹", question: "I got you a rose!", subtitle: "Now say you love me!" },
+  { emoji: "😎", question: "Last chance to be cool", subtitle: "Cool people click YES" },
+  { emoji: "🥲", question: "Fine, I'll just wait here", subtitle: "...forever if I have to" },
+  { emoji: "💘", question: "Cupid says click YES", subtitle: "Don't argue with Cupid!" },
+  { emoji: "😈", question: "The NO button is scared", subtitle: "It can't handle the truth!" },
+  { emoji: "🦋", question: "Butterflies are waiting!", subtitle: "They only come with YES" },
+];
+
+// ===== FLOATING HEARTS BACKGROUND =====
+function createFloatingHeart() {
+  const heart = document.createElement("span");
+  heart.classList.add("floating-heart");
+  const hearts = ["💕", "💗", "💖", "💓", "🩷", "🤍", "💞"];
+  heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+  heart.style.left = Math.random() * 100 + "%";
+  heart.style.fontSize = (16 + Math.random() * 20) + "px";
+  heart.style.animationDuration = (8 + Math.random() * 12) + "s";
+  heart.style.animationDelay = Math.random() * 5 + "s";
+  heartsBg.appendChild(heart);
+
+  // Clean up after animation
+  setTimeout(() => heart.remove(), 25000);
+}
+
+// Spawn hearts periodically
+for (let i = 0; i < 15; i++) {
+  setTimeout(createFloatingHeart, i * 400);
+}
+setInterval(createFloatingHeart, 2000);
+
+// ===== NO BUTTON — RUN AWAY LOGIC =====
+function getRandomPosition() {
+  const padding = 80;
+  const btnRect = btnNo.getBoundingClientRect();
+  const maxX = window.innerWidth - btnRect.width - padding;
+  const maxY = window.innerHeight - btnRect.height - padding;
+  const x = padding + Math.random() * (maxX - padding);
+  const y = padding + Math.random() * (maxY - padding);
+  return { x, y };
+}
+
+function moveNoButton() {
+  noAttempts++;
+
+  // Make the NO button a fixed element that teleports around
+  if (!btnNo.classList.contains("runaway")) {
+    btnNo.classList.add("runaway");
+  }
+
+  const pos = getRandomPosition();
+  btnNo.style.left = pos.x + "px";
+  btnNo.style.top = pos.y + "px";
+
+  // Shrink NO button gradually
+  const noScale = Math.max(0.4, 1 - noAttempts * 0.06);
+  btnNo.style.transform = `scale(${noScale})`;
+
+  // Grow YES button
+  yesScale = Math.min(2.2, 1 + noAttempts * 0.1);
+  btnYes.style.transform = `scale(${yesScale})`;
+  btnYes.classList.add("growing");
+
+  // Update messages
+  const msgIndex = Math.min(noAttempts - 1, sassyMessages.length - 1);
+  const msg = sassyMessages[msgIndex];
+  mainEmoji.textContent = msg.emoji;
+  questionText.textContent = msg.question;
+  subtitleText.textContent = msg.subtitle;
+
+  // Shake the card
+  mainCard.classList.add("shake");
+  setTimeout(() => mainCard.classList.remove("shake"), 500);
+
+  // Update attempt counter
+  if (noAttempts >= 3) {
+    attemptCounter.textContent = `Failed attempts: ${noAttempts} 😂`;
+  }
+
+  // Change NO button text
+  const noTexts = ["No 😐", "Nope 😶", "Still no 😑", "N-no? 😳", "...", "🏃💨", "💀", "🫥", "👻"];
+  btnNo.textContent = noTexts[Math.min(noAttempts, noTexts.length - 1)];
+}
+
+// NO button hover — teleport away
+btnNo.addEventListener("mouseenter", moveNoButton);
+btnNo.addEventListener("touchstart", (e) => {
+  e.preventDefault();
+  moveNoButton();
+}, { passive: false });
+
+// Also move on click as fallback
+btnNo.addEventListener("click", (e) => {
+  e.preventDefault();
+  moveNoButton();
+});
+
+// ===== YES BUTTON — CELEBRATION =====
+btnYes.addEventListener("click", () => {
+  triggerCelebration();
+});
+
+function triggerCelebration() {
+  // Activate celebration overlay
+  celebration.classList.add("active");
+
+  // Launch confetti
+  launchConfetti();
+
+  // Start heart rain
+  startHeartRain();
+
+  // Play a fun sequence
+  setTimeout(() => {
+    document.title = "💖 YES! You Love Me! 💖";
+  }, 500);
+}
+
+// ===== CONFETTI =====
+function launchConfetti() {
+  const colors = [
+    "#f06595", "#e64980", "#da77f2", "#be4bdb",
+    "#ff6b6b", "#ffd43b", "#69db7c", "#74c0fc",
+    "#ffa8d2", "#ff85a2", "#c084fc", "#fb7185",
+  ];
+
+  for (let i = 0; i < 150; i++) {
+    setTimeout(() => {
+      const piece = document.createElement("div");
+      piece.classList.add("confetti-piece");
+      piece.style.left = Math.random() * 100 + "%";
+      piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.width = (6 + Math.random() * 10) + "px";
+      piece.style.height = (6 + Math.random() * 10) + "px";
+      piece.style.borderRadius = Math.random() > 0.5 ? "50%" : "2px";
+      piece.style.animationDuration = (2 + Math.random() * 3) + "s";
+      piece.style.animationDelay = Math.random() * 0.5 + "s";
+      confettiContainer.appendChild(piece);
+
+      setTimeout(() => piece.remove(), 6000);
+    }, i * 20);
+  }
+
+  // Launch more waves of confetti
+  setTimeout(() => launchConfettiBurst(), 2000);
+  setTimeout(() => launchConfettiBurst(), 4000);
+}
+
+function launchConfettiBurst() {
+  const colors = ["#f06595", "#da77f2", "#ffd43b", "#69db7c", "#ffa8d2", "#fb7185"];
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => {
+      const piece = document.createElement("div");
+      piece.classList.add("confetti-piece");
+      piece.style.left = Math.random() * 100 + "%";
+      piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.width = (8 + Math.random() * 8) + "px";
+      piece.style.height = (8 + Math.random() * 8) + "px";
+      piece.style.borderRadius = Math.random() > 0.5 ? "50%" : "2px";
+      piece.style.animationDuration = (2 + Math.random() * 3) + "s";
+      confettiContainer.appendChild(piece);
+      setTimeout(() => piece.remove(), 5000);
+    }, i * 30);
+  }
+}
+
+// ===== HEART RAIN =====
+function startHeartRain() {
+  const hearts = ["💖", "💕", "💗", "💓", "❤️", "🩷", "💘", "💞", "🥰", "😍"];
+
+  function spawnHeart() {
+    const heart = document.createElement("span");
+    heart.classList.add("rain-heart");
+    heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+    heart.style.left = Math.random() * 100 + "%";
+    heart.style.top = "-30px";
+    heart.style.fontSize = (18 + Math.random() * 30) + "px";
+    heart.style.animationDuration = (3 + Math.random() * 4) + "s";
+    heart.style.animationDelay = Math.random() * 0.3 + "s";
+    heartRain.appendChild(heart);
+
+    setTimeout(() => heart.remove(), 8000);
+  }
+
+  // Initial burst
+  for (let i = 0; i < 30; i++) {
+    setTimeout(spawnHeart, i * 100);
+  }
+
+  // Continuous rain
+  const rainInterval = setInterval(spawnHeart, 300);
+
+  // Stop after a while to prevent performance issues, then restart gently
+  setTimeout(() => {
+    clearInterval(rainInterval);
+    setInterval(spawnHeart, 800);
+  }, 15000);
+}
